@@ -21,16 +21,17 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
 {
+
     public function panel(Panel $panel): Panel
     {
         return $panel
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
-             ->brandLogo(asset('APLIKASI PEMINJAMIN ALAT.png'))
+            ->login(\App\Filament\Auth\CustomLogin::class)
+            ->brandLogo(asset('APLIKASI PEMINJAMIN ALAT.png'))
             ->darkModeBrandLogo(asset('APLIKASI PEMINJAUN ALAT.png'))
-            ->BrandLogoHeight('4.5rem')
+            ->brandLogoHeight('4.5rem')
             ->colors([
                 'primary' => Color::Blue,
             ])
@@ -60,3 +61,4 @@ class AdminPanelProvider extends PanelProvider
             ]);
     }
 }
+

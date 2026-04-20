@@ -26,7 +26,6 @@ class PeminjamPanelProvider extends PanelProvider
         return $panel
             ->id('peminjam')
             ->path('peminjam')
-            ->login(\App\Filament\Auth\CustomLogin::class)
             ->brandLogo(asset('APLIKASI PEMINJAMIN ALAT.png'))
             ->darkModeBrandLogo(asset('APLIKASI PEMINJAUN ALAT.png'))
             ->brandLogoHeight('4.5rem')
@@ -51,6 +50,8 @@ class PeminjamPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            ->login()
+            ->authGuard('peminjam')
             ->authMiddleware([
                 Authenticate::class,
             ]);

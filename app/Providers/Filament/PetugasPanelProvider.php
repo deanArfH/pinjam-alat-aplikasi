@@ -25,7 +25,6 @@ class PetugasPanelProvider extends PanelProvider
         return $panel
             ->id('petugas')
             ->path('petugas')
-            ->login(\App\Filament\Auth\CustomLogin::class)
             ->brandLogo(asset('APLIKASI PEMINJAMIN ALAT.png'))
             ->darkModeBrandLogo(asset('APLIKASI PEMINJAUN ALAT.png'))
             ->brandLogoHeight('4.5rem')
@@ -50,6 +49,8 @@ class PetugasPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            ->login()
+            ->authGuard('petugas')
             ->authMiddleware([
                 Authenticate::class,
             ]);

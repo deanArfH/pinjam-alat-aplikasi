@@ -18,6 +18,10 @@ class ListVerifikasiPeminjaman extends ListRecords
                 ->icon('heroicon-o-printer')
                 ->url(route('petugas.laporan.print'))
                 ->openUrlInNewTab(),
+            Action::make('export_word')
+                ->label('Export Word')
+                ->icon('heroicon-o-document-arrow-down')
+                ->url(route('petugas.laporan.word')),
         ];
     }
 }

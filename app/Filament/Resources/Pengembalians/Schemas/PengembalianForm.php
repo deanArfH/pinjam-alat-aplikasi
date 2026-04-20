@@ -19,7 +19,7 @@ class PengembalianForm
                 ->preload()
                 ->required()
                 ->live()
-                ->afterStateUpdated(function ($state, \Filament\Forms\Set $set) {
+                ->afterStateUpdated(function ($state, \Filament\Schemas\Components\Utilities\Set $set) {
                     if ($state) {
                          $peminjaman = \App\Models\Peminjaman::find($state);
                          if ($peminjaman) {
@@ -56,7 +56,7 @@ class PengembalianForm
                 ->required()
                 ->default(now())
                 ->live()
-                ->afterStateUpdated(function ($state, \Filament\Forms\Get $get, \Filament\Forms\Set $set) {
+                ->afterStateUpdated(function ($state, \Filament\Schemas\Components\Utilities\Get $get, \Filament\Schemas\Components\Utilities\Set $set) {
                     $peminjamanId = $get('peminjaman_id');
                     if ($peminjamanId && $state) {
                         $peminjaman = \App\Models\Peminjaman::find($peminjamanId);
@@ -87,10 +87,14 @@ class PengembalianForm
                 ->label('Status Pembayaran')
                 ->options([
                     'belum_bayar' => 'Belum Bayar',
+                    'pending_konfirmasi' => 'Menunggu Konfirmasi',
                     'lunas' => 'Lunas',
                 ])
                 ->default('belum_bayar')
-                ->required(),
+                ->required()
+                ->disabled()
+                ->dehydrated(true)
+                ->helperText('Status pembayaran hanya bisa diubah melalui tombol "Konfirmasi Lunas" di halaman list.'),
 
             // Temporary repeater for calculation (not saved to DB directly in this structure)
             // We use 'dehydrated' => false to prevent saving, but we need the data to calculate.
@@ -124,7 +128,7 @@ class PengembalianForm
                                 ])
                                 ->default('baik')
                                 ->live()
-                                ->afterStateUpdated(function ($state, \Filament\Forms\Get $get, \Filament\Forms\Set $set) {
+                                ->afterStateUpdated(function ($state, \Filament\Schemas\Components\Utilities\Get $get, \Filament\Schemas\Components\Utilities\Set $set) {
                                      // Recalculate total
                                      // Get all items from the repeater state
                                      // This is tricky inside a repeater row. We need to trigger a global recalculation.
@@ -155,21 +159,38 @@ class PengembalianForm
 
     // Helper to calculate fines
     public static function calculateDenda($set, $daysLate, $items, $isInsideRepeater = false) {
-        $lateFeePerDay = 5000;
-        $totalLateFee = $daysLate * $lateFeePerDay;
+        $globalLateFee = \App\Models\DendaSetting::getValue('tarif_per_hari', 5000);
+        $persenRusak = \App\Models\DendaSetting::getValue('persen_rusak', 50);
+        $persenHilang = \App\Models\DendaSetting::getValue('persen_hilang', 100);
 
+        // Calculate late fee per-item (uses item's custom rate or global)
+        $totalLateFee = 0;
         $totalItemFine = 0;
         if (is_array($items)) {
             foreach ($items as $item) {
-                // Ensure values exist
                 $price = floatval($item['harga_satuan'] ?? 0);
                 $qty = intval($item['quantity'] ?? 0);
                 $condition = $item['kondisi_pengembalian'] ?? 'baik';
+                $alatId = $item['alat_id'] ?? null;
 
+                // Per-item late fee
+                $itemLateFee = $globalLateFee;
+                $alat = null;
+                if ($alatId) {
+                    $alat = \App\Models\Alat::find($alatId);
+                    if ($alat && $alat->denda_per_hari !== null) {
+                        $itemLateFee = (float) $alat->denda_per_hari;
+                    }
+                }
+                $totalLateFee += ($daysLate * $itemLateFee * $qty);
+
+                // Damage/loss fine (per-item percentage)
                 if ($condition === 'rusak') {
-                    $totalItemFine += ($price * $qty * 0.5);
+                    $persen = ($alat && $alat->persen_rusak !== null) ? (float) $alat->persen_rusak : $persenRusak;
+                    $totalItemFine += ($price * $qty * ($persen / 100));
                 } elseif ($condition === 'hilang') {
-                    $totalItemFine += ($price * $qty * 1.0);
+                    $persen = ($alat && $alat->persen_hilang !== null) ? (float) $alat->persen_hilang : $persenHilang;
+                    $totalItemFine += ($price * $qty * ($persen / 100));
                 }
             }
         }

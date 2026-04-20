@@ -40,6 +40,18 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'admin' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
+        'petugas' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
+        'peminjam' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
     ],
 
     /*

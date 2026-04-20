@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect('/admin/login');
 });
 
 Route::get('/debug-access', function () {
@@ -31,5 +31,25 @@ Route::get('/debug-access', function () {
 
 Route::get('/petugas/laporan/print', [App\Http\Controllers\LaporanController::class, 'print'])
     ->name('petugas.laporan.print')
-    ->middleware('auth');
+    ->middleware('auth:petugas');
+
+Route::get('/petugas/laporan/word', [App\Http\Controllers\LaporanController::class, 'exportWord'])
+    ->name('petugas.laporan.word')
+    ->middleware('auth:petugas');
+
+Route::get('/admin/laporan-denda/print', [App\Http\Controllers\LaporanController::class, 'printDenda'])
+    ->name('admin.laporan-denda.print')
+    ->middleware('auth:admin');
+
+Route::get('/admin/laporan-denda/word', [App\Http\Controllers\LaporanController::class, 'exportDendaWord'])
+    ->name('admin.laporan-denda.word')
+    ->middleware('auth:admin');
+
+Route::get('/admin/laporan/print', [App\Http\Controllers\LaporanController::class, 'printKeseluruhan'])
+    ->name('admin.laporan.print')
+    ->middleware('auth:admin');
+
+Route::get('/admin/laporan/word', [App\Http\Controllers\LaporanController::class, 'exportKeseluruhanWord'])
+    ->name('admin.laporan.word')
+    ->middleware('auth:admin');
 

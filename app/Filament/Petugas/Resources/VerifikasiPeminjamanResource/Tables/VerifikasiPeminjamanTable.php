@@ -8,12 +8,14 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
+use Illuminate\Database\Eloquent\Builder;
 
 class VerifikasiPeminjamanTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['user', 'details.alat']))
             ->columns([
                 TextColumn::make('nomor_peminjaman')
                     ->label('No. Peminjaman')

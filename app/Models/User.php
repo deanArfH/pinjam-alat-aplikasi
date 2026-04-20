@@ -17,32 +17,12 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        \Illuminate\Support\Facades\Log::info('canAccessPanel check', [
-            'user' => $this->email,
-            'role' => $this->getRoleNames(),
-            'panel' => $panel->getId(),
-            'request_url' => request()->url(),
-        ]);
-
-        if ($panel->getId() === 'admin') {
-            $hasAccess = $this->hasRole(['super_admin', 'petugas']);
-            \Illuminate\Support\Facades\Log::info('Admin Panel Access: ' . ($hasAccess ? 'YES' : 'NO'));
-            return $hasAccess;
-        }
-
-        if ($panel->getId() === 'peminjam') {
-            $hasAccess = $this->hasRole(['peminjam', 'super_admin']);
-            \Illuminate\Support\Facades\Log::info('Peminjam Panel Access: ' . ($hasAccess ? 'YES' : 'NO'));
-            return $hasAccess;
-        }
-
-        if ($panel->getId() === 'petugas') {
-            $hasAccess = $this->hasRole(['petugas', 'super_admin']);
-            \Illuminate\Support\Facades\Log::info('Petugas Panel Access: ' . ($hasAccess ? 'YES' : 'NO'));
-            return $hasAccess;
-        }
-
-        return false;
+        return match ($panel->getId()) {
+            'admin' => $this->hasRole('super_admin'),
+            'petugas' => $this->hasRole('petugas'),
+            'peminjam' => $this->hasRole('peminjam'),
+            default => false,
+        };
     }
 
     public function peminjamans()

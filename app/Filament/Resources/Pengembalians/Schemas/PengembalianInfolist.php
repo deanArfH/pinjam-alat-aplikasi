@@ -30,8 +30,15 @@ class PengembalianInfolist
             TextEntry::make('status_pembayaran')
                 ->label('Status Pembayaran')
                 ->badge()
+                ->formatStateUsing(fn (string $state): string => match ($state) {
+                    'belum_bayar' => 'Belum Bayar',
+                    'pending_konfirmasi' => 'Menunggu Konfirmasi',
+                    'lunas' => 'Lunas',
+                    default => ucfirst($state),
+                })
                 ->color(fn (string $state): string => match ($state) {
                     'belum_bayar' => 'danger',
+                    'pending_konfirmasi' => 'warning',
                     'lunas' => 'success',
                     default => 'gray',
                 }),

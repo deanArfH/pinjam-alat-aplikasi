@@ -11,6 +11,9 @@ class Alat extends Model
         'nama_alat',
         'stok',
         'harga_satuan',
+        'denda_per_hari',
+        'persen_rusak',
+        'persen_hilang',
         'kondisi_awal',
         'spesifikasi',
         'gambar',
@@ -20,6 +23,9 @@ class Alat extends Model
     {
         return [
             'harga_satuan' => 'decimal:2',
+            'denda_per_hari' => 'decimal:2',
+            'persen_rusak' => 'decimal:2',
+            'persen_hilang' => 'decimal:2',
         ];
     }
 

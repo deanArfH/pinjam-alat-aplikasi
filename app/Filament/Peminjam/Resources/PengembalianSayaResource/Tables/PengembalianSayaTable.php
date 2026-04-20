@@ -31,10 +31,21 @@ class PengembalianSayaTable
                     ->date()
                     ->sortable(),
 
-                TextColumn::make('total_denda')
-                    ->label('Denda')
+                TextColumn::make('denda_keterlambatan')
+                    ->label('Denda Terlambat')
                     ->money('IDR')
                     ->sortable(),
+
+                TextColumn::make('denda_kerusakan')
+                    ->label('Denda Kerusakan')
+                    ->money('IDR')
+                    ->sortable(),
+
+                TextColumn::make('total_denda')
+                    ->label('Total Denda')
+                    ->money('IDR')
+                    ->sortable()
+                    ->weight('bold'),
 
                 TextColumn::make('status_pembayaran')
                     ->label('Status Bayar')
@@ -42,11 +53,13 @@ class PengembalianSayaTable
                     ->color(fn (string $state): string => match ($state) {
                         'lunas' => 'success',
                         'belum_bayar' => 'danger',
+                        'pending_konfirmasi' => 'warning',
                         default => 'gray',
                     })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'lunas' => 'Lunas',
                         'belum_bayar' => 'Belum Bayar',
+                        'pending_konfirmasi' => 'Menunggu Konfirmasi',
                         default => $state,
                     }),
             ])

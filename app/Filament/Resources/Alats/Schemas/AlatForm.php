@@ -39,6 +39,30 @@ class AlatForm
                 ->prefix('Rp')
                 ->default(0),
 
+            TextInput::make('denda_per_hari')
+                ->label('Denda Per Hari (Opsional)')
+                ->numeric()
+                ->prefix('Rp')
+                ->nullable()
+                ->placeholder('Kosongkan untuk pakai tarif global')
+                ->helperText('Tarif denda keterlambatan per hari khusus alat ini.'),
+
+            TextInput::make('persen_rusak')
+                ->label('Persen Denda Rusak (Opsional)')
+                ->numeric()
+                ->suffix('%')
+                ->nullable()
+                ->placeholder('Kosongkan untuk pakai tarif global')
+                ->helperText('Persentase denda kerusakan khusus alat ini (dari harga satuan).'),
+
+            TextInput::make('persen_hilang')
+                ->label('Persen Denda Hilang (Opsional)')
+                ->numeric()
+                ->suffix('%')
+                ->nullable()
+                ->placeholder('Kosongkan untuk pakai tarif global')
+                ->helperText('Persentase denda kehilangan khusus alat ini (dari harga satuan).'),
+
             Select::make('kondisi_awal')
                 ->label('Kondisi Awal')
                 ->required()

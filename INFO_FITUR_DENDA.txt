@@ -1,0 +1,7 @@
+Sistem denda sebenarnya sudah terintegrasi otomatis di menu "Pantau Pengembalian". Saat Petugas memproses pengembalian alat (klik tombol "Kembalikan"), sistem akan otomatis menghitung:
+1. Denda Keterlambatan (berdasarkan tanggal kembali & tarif)
+2. Denda Kerusakan/Kehilangan (berdasarkan kondisi barang)
+
+Namun, untuk melihat Laporan Denda secara keseluruhan, saya baru saja menambahkan menu "Laporan Denda" ke panel Petugas.
+
+Silakan refresh halaman panel Petugas (/petugas), sekarang menu tersebut seharusnya sudah muncul di sidebar. Di sana Anda bisa melihat total denda, status pembayaran, serta mencetak laporan.
